@@ -75,6 +75,29 @@ var NEGATIVE_WORDS = [
 
 var URGENT_WORDS = ['urgent', 'legal', 'consumer court', 'cancel', 'fraud', 'lawyer', 'court', 'immediately escalate'];
 
+/* Japanese keyword detection (additive — English detection unchanged).
+   Japanese has no word spaces, so decisive terms carry explicit weights. */
+var INTENT_KEYWORDS_JA = {
+  'Billing': ['二重請求', '重複請求', '金額が違う', '自動引き落とし', '請求書', '請求', '返金', '支払い', '引き落とし', '領収書', '料金', '決済'],
+  'Technical': ['アプリが落ちる', '画面が真っ白', 'エラーコード', '接続できない', '読み込めない', 'エラー', '故障', '障害', 'ダウン', '動かない', 'フリーズ', '不具合', 'サーバー', '遅い'],
+  'Account': ['アカウントがロック', 'ログインできない', '認証コード', 'ワンタイムパスワード', 'パスワード', 'アカウント', 'ログイン', 'ロック', 'ユーザー名', 'アクセスできない'],
+  'Complaint': ['消費者センター', '対応が悪い', '苦情', 'クレーム', '解約', '最悪', 'ひどい', '不満', '弁護士', '詐欺', '許せない', 'マネージャー', 'エスカレーション'],
+  'Sales/Enquiry': ['料金プラン', 'アップグレード', '興味があります', 'プラン', '価格', '見積もり', 'プレミアム', '割引', 'キャンペーン', '機能', '購入', 'お試し'],
+  'Feedback': ['ありがとう', '素晴らしい', '助かりました', '満足', '最高', '感謝', '嬉しい', '良かった', '完璧']
+};
+var KEYWORD_WEIGHTS_JA = {
+  '二重請求': 4, '重複請求': 4, '返金': 3, 'アカウントがロック': 4, 'ログインできない': 3,
+  'アプリが落ちる': 4, '解約': 4, '詐欺': 4, '弁護士': 4, '消費者センター': 5,
+  'ありがとう': 3, 'アップグレード': 3, 'パスワード': 3
+};
+var POSITIVE_WORDS_JA = ['ありがとう', '素晴らしい', '満足', '助かりました', '最高', '感謝', '嬉しい', '良かった', '完璧'];
+var NEGATIVE_WORDS_JA = ['最悪', 'ひどい', '不満', '詐欺', '許せない', '故障', '障害', 'エラー', '返金', '解約', 'ロック', '動かない', '困っています', '残念', '苦情'];
+var URGENT_WORDS_JA = ['緊急', '弁護士', '消費者センター', '解約', '詐欺', '今すぐ'];
+
+function keywordWeightJa(term) {
+  return KEYWORD_WEIGHTS_JA[term] || 2;
+}
+
 function normalise(text) {
   return String(text || '').toLowerCase();
 }
@@ -102,6 +125,12 @@ function detectIntent(message) {
       if (text.indexOf(term) !== -1) {
         var w = keywordWeight(term);
         score += w;
+        found.push(term);
+      }
+    });
+    (INTENT_KEYWORDS_JA[intent] || []).forEach(function (term) {
+      if (text.indexOf(term) !== -1) {
+        score += keywordWeightJa(term);
         found.push(term);
       }
     });
@@ -145,8 +174,10 @@ function detectIntent(message) {
  */
 function sentimentScore(message) {
   var text = normalise(message);
-  var positiveMatches = POSITIVE_WORDS.filter(function (w) { return text.indexOf(w) !== -1; });
-  var negativeMatches = NEGATIVE_WORDS.filter(function (w) { return text.indexOf(w) !== -1; });
+  var positiveMatches = POSITIVE_WORDS.filter(function (w) { return text.indexOf(w) !== -1; })
+    .concat(POSITIVE_WORDS_JA.filter(function (w) { return text.indexOf(w) !== -1; }));
+  var negativeMatches = NEGATIVE_WORDS.filter(function (w) { return text.indexOf(w) !== -1; })
+    .concat(NEGATIVE_WORDS_JA.filter(function (w) { return text.indexOf(w) !== -1; }));
   var score = positiveMatches.length - negativeMatches.length;
   var label = score > 0 ? 'Positive' : (score < 0 ? 'Negative' : 'Neutral');
   return {
@@ -177,11 +208,47 @@ function sentimentLabelOf(sentiment) {
  * Template-based draft. Policy-safe for billing/refund: never promises a
  * refund — says "I'll check and update you".
  */
+function atlasT(key, vars) {
+  if (typeof window !== 'undefined' && window.AtlasI18n) return window.AtlasI18n.t(key, vars);
+  return null;
+}
+function atlasLang() {
+  return (typeof window !== 'undefined' && window.AtlasI18n) ? window.AtlasI18n.lang : 'en';
+}
+function intentKeyOf(intent) {
+  var map = { 'Billing': 'billing', 'Technical': 'technical', 'Account': 'account', 'Complaint': 'complaint', 'Sales/Enquiry': 'sales', 'Feedback': 'feedback' };
+  return map[intent] || 'sales';
+}
+function replyKeyOf(intent, variant) {
+  var keys = {
+    billing: ['reply.billing.0', 'reply.billing.1', 'reply.billing.2'],
+    technical: ['reply.technical.0', 'reply.technical.1', 'reply.technical.2'],
+    account: ['reply.account.0', 'reply.account.1', 'reply.account.2'],
+    complaint: ['reply.complaint.0', 'reply.complaint.1', 'reply.complaint.2'],
+    sales: ['reply.sales.0', 'reply.sales.1', 'reply.sales.2'],
+    feedback: ['reply.feedback.0', 'reply.feedback.1', 'reply.feedback.2']
+  };
+  return keys[intentKeyOf(intent)][variant];
+}
+
 function generateReply(intent, sentiment, customer, ticketId, variantIndex) {
   var name = firstNameOf(customer);
   var id = ticketId || 'your ticket';
   var label = sentimentLabelOf(sentiment);
   var variant = typeof variantIndex === 'number' ? ((variantIndex % 3) + 3) % 3 : 0;
+
+  /* Localized path: templates live in i18n.js dictionaries (EN + JA).
+     Billing templates stay policy-safe in both languages: they never
+     promise a refund — "I'll check and update you" / 「確認してご連絡します」. */
+  if (typeof window !== 'undefined' && window.AtlasI18n) {
+    var displayName = name === 'there' ? window.AtlasI18n.t('reply.there') : name;
+    var displayId = ticketId || (atlasLang() === 'ja' ? 'お客様のチケット' : 'your ticket');
+    return window.AtlasI18n.t(replyKeyOf(intent, variant), {
+      name: displayName,
+      id: displayId,
+      empathy: label === 'Negative' ? window.AtlasI18n.t('reply.empathy') : ''
+    });
+  }
 
   var empathy = label === 'Negative'
     ? 'I\'m really sorry for the trouble this has caused you — I understand how frustrating this must be. '
@@ -261,7 +328,8 @@ function needsEscalation(input, sentiment, intent) {
   if (!sentiment && !(input && input.sentiment)) sLabel = sentimentScore(message).label;
 
   var text = normalise(message);
-  var hasUrgent = URGENT_WORDS.some(function (w) { return text.indexOf(w) !== -1; });
+  var hasUrgent = URGENT_WORDS.some(function (w) { return text.indexOf(w) !== -1; })
+    || URGENT_WORDS_JA.some(function (w) { return text.indexOf(w) !== -1; });
   if (hasUrgent) return true;
   if (sLabel === 'Negative' && iLabel === 'Complaint') return true;
   return false;
@@ -272,6 +340,9 @@ function escalationReasons(input, sentiment, intent) {
   var text = normalise(message);
   var reasons = [];
   URGENT_WORDS.forEach(function (w) {
+    if (text.indexOf(w) !== -1) reasons.push('Urgent keyword: "' + w + '"');
+  });
+  URGENT_WORDS_JA.forEach(function (w) {
     if (text.indexOf(w) !== -1) reasons.push('Urgent keyword: "' + w + '"');
   });
   var sLabel = sentiment || (input && input.sentiment)
@@ -378,6 +449,62 @@ function enrichTicket(ticket) {
    Browser UI (skipped under Node)
    ============================================================ */
 if (typeof document !== 'undefined') {
+  function tr(key, vars) {
+    if (window.AtlasI18n) return window.AtlasI18n.t(key, vars);
+    var out = key;
+    if (vars) out = out.replace(/\{(\w+)\}/g, function (m, n) { return vars[n] !== undefined ? String(vars[n]) : m; });
+    return out;
+  }
+  function intentLabel(intent) {
+    var map = { 'Billing': tr('intent.billing'), 'Technical': tr('intent.technical'), 'Account': tr('intent.account'), 'Complaint': tr('intent.complaint'), 'Sales/Enquiry': tr('intent.sales'), 'Feedback': tr('intent.feedback') };
+    return map[intent] || intent;
+  }
+  function sentimentLabel(label) {
+    var map = { 'Positive': tr('sentiment.positive'), 'Negative': tr('sentiment.negative'), 'Neutral': tr('sentiment.neutral') };
+    return map[label] || label;
+  }
+  function statusLabel(status) {
+    var map = { 'Open': tr('status.open'), 'In Progress': tr('status.inprogress'), 'Resolved': tr('status.resolved'), 'Escalated': tr('status.escalated') };
+    return map[status] || status;
+  }
+  function channelLabel(channel) {
+    var map = { 'Chat': tr('channel.chat'), 'Email': tr('channel.email'), 'WhatsApp': tr('channel.whatsapp') };
+    return map[channel] || channel;
+  }
+  function displayTime(time) {
+    if (time === 'Just now') return tr('time.justNow');
+    if (window.AtlasI18n && window.AtlasI18n.lang === 'ja') {
+      var m = String(time || '').match(/^(\d+:\d+)\s(AM|PM)$/);
+      if (m) return (m[2] === 'AM' ? '午前' : '午後') + m[1];
+    }
+    return time;
+  }
+  function seedKeyOf(id) {
+    var keys = { 'TKT-1001': 'seed.TKT-1001', 'TKT-1002': 'seed.TKT-1002', 'TKT-1003': 'seed.TKT-1003', 'TKT-1004': 'seed.TKT-1004', 'TKT-1005': 'seed.TKT-1005', 'TKT-1006': 'seed.TKT-1006', 'TKT-1007': 'seed.TKT-1007', 'TKT-1008': 'seed.TKT-1008' };
+    return keys[id] || null;
+  }
+  /* Seeded tickets display a localized message (canonical English stays in
+     storage; user-added tickets are never translated). Matched keywords are
+     recomputed against the displayed text for the ticket's canonical intent. */
+  function displayMessage(ticket) {
+    var key = seedKeyOf(ticket.id);
+    if (key && window.AtlasI18n) return window.AtlasI18n.t(key);
+    return ticket.message;
+  }
+  function displayKeywords(ticket) {
+    var key = seedKeyOf(ticket.id);
+    if (key && window.AtlasI18n && window.AtlasI18n.lang === 'ja') {
+      var det = detectIntent(displayMessage(ticket));
+      return det.matches[ticket.intent] || [];
+    }
+    return ticket.matchedKeywords || [];
+  }
+  function localizeReason(reason) {
+    var m = String(reason || '').match(/^Urgent keyword: "(.+)"$/);
+    if (m) return tr('esc.urgent', { kw: m[1] });
+    if (reason === 'Negative sentiment + Complaint intent') return tr('esc.negComplaint');
+    return reason;
+  }
   var STORAGE_KEY = 'ai-support-copilot-v1';
   var state = { tickets: [], selectedId: null, filter: 'All', variant: 0, draft: '', counter: 1009 };
   var simResult = null;
@@ -415,11 +542,14 @@ if (typeof document !== 'undefined') {
     return state.tickets.find(function (t) { return t.id === state.selectedId; }) || state.tickets[0] || null;
   }
 
+  var lastGeneratedDraft = '';
+  var lastDraftTicketId = null;
   function resetDraftForSelected() {
     var t = selectedTicket();
-    if (!t) { state.draft = ''; return; }
+    if (!t) { state.draft = ''; lastGeneratedDraft = ''; return; }
     state.variant = 0;
     state.draft = generateReply(t.intent, t.sentiment, t.customer, t.id, 0);
+    lastGeneratedDraft = state.draft;
   }
 
   function escapeHtml(str) {
@@ -473,19 +603,20 @@ if (typeof document !== 'undefined') {
     });
 
     if (!visible.length) {
-      list.innerHTML = '<p class="empty">No tickets in this view.</p>';
+      list.innerHTML = '<p class="empty">' + escapeHtml(tr('ticket.empty')) + '</p>';
       return;
     }
 
     list.innerHTML = visible.map(function (t) {
+      var msg = displayMessage(t);
       return '<button type="button" class="ticket-card' + (t.id === state.selectedId ? ' active' : '') + '" data-ticket="' + t.id + '">' +
-        '<span class="ticket-top"><strong>' + escapeHtml(t.customer) + '</strong><span class="ticket-time">' + escapeHtml(t.time) + '</span></span>' +
-        '<span class="ticket-meta"><span class="chip">' + escapeHtml(t.channel) + '</span><span class="chip chip-id">' + escapeHtml(t.id) + '</span>' +
-        '<span class="badge ' + statusClass(t.status) + '">' + escapeHtml(t.status) + '</span></span>' +
-        '<span class="ticket-msg">' + escapeHtml(t.message.slice(0, 110)) + (t.message.length > 110 ? '…' : '') + '</span>' +
-        '<span class="ticket-tags"><span class="intent-tag">' + escapeHtml(t.intent) + ' · ' + t.confidence + '%</span>' +
-        '<span class="badge ' + sentimentClass(t.sentiment) + '">' + escapeHtml(t.sentiment) + '</span>' +
-        (t.escalate ? '<span class="badge badge-escalate">Escalate to L2</span>' : '') +
+        '<span class="ticket-top"><strong>' + escapeHtml(t.customer) + '</strong><span class="ticket-time">' + escapeHtml(displayTime(t.time)) + '</span></span>' +
+        '<span class="ticket-meta"><span class="chip">' + escapeHtml(channelLabel(t.channel)) + '</span><span class="chip chip-id">' + escapeHtml(t.id) + '</span>' +
+        '<span class="badge ' + statusClass(t.status) + '">' + escapeHtml(statusLabel(t.status)) + '</span></span>' +
+        '<span class="ticket-msg">' + escapeHtml(msg.slice(0, 110)) + (msg.length > 110 ? '…' : '') + '</span>' +
+        '<span class="ticket-tags"><span class="intent-tag">' + escapeHtml(intentLabel(t.intent)) + ' · ' + t.confidence + '%</span>' +
+        '<span class="badge ' + sentimentClass(t.sentiment) + '">' + escapeHtml(sentimentLabel(t.sentiment)) + '</span>' +
+        (t.escalate ? '<span class="badge badge-escalate">' + escapeHtml(tr('ticket.escalateL2')) + '</span>' : '') +
         (t.csat ? '<span class="badge badge-csat">★ ' + t.csat + '/5</span>' : '') +
         '</span></button>';
     }).join('');
@@ -506,41 +637,42 @@ if (typeof document !== 'undefined') {
     var draftBox = document.getElementById('draftPanel');
     var csatBox = document.getElementById('csatPanel');
     if (!t) {
-      box.innerHTML = '<p class="empty">Select a ticket from the inbox.</p>';
-      draftBox.style.display = 'none';
-      csatBox.style.display = 'none';
+      box.innerHTML = '<p class="empty">' + escapeHtml(tr('ticket.select')) + '</p>';
+      draftBox.hidden = true;
+      csatBox.hidden = true;
       return;
     }
-    draftBox.style.display = '';
+    draftBox.hidden = false;
 
     var reasons = t.escalationReasons && t.escalationReasons.length
-      ? '<ul class="reasons">' + t.escalationReasons.map(function (r) { return '<li>' + escapeHtml(r) + '</li>'; }).join('') + '</ul>'
+      ? '<ul class="reasons">' + t.escalationReasons.map(function (r) { return '<li>' + escapeHtml(localizeReason(r)) + '</li>'; }).join('') + '</ul>'
       : '';
 
+    var shownKeywords = displayKeywords(t);
     box.innerHTML =
       '<div class="detail-head"><div><h2>' + escapeHtml(t.customer) + '</h2>' +
-      '<p class="muted">' + escapeHtml(t.id) + ' · ' + escapeHtml(t.channel) + ' · ' + escapeHtml(t.time) + '</p></div>' +
-      '<span class="badge ' + statusClass(t.status) + '">' + escapeHtml(t.status) + '</span></div>' +
-      '<div class="message-box">' + highlightKeywords(t.message, t.matchedKeywords) + '</div>' +
+      '<p class="muted">' + escapeHtml(t.id) + ' · ' + escapeHtml(channelLabel(t.channel)) + ' · ' + escapeHtml(displayTime(t.time)) + '</p></div>' +
+      '<span class="badge ' + statusClass(t.status) + '">' + escapeHtml(statusLabel(t.status)) + '</span></div>' +
+      '<div class="message-box">' + highlightKeywords(displayMessage(t), shownKeywords) + '</div>' +
       '<div class="analysis-grid">' +
-        '<div class="analysis-card"><span class="label">Detected intent</span>' +
-        '<strong class="intent-name">' + escapeHtml(t.intent) + '</strong>' +
+        '<div class="analysis-card"><span class="label">' + escapeHtml(tr('detail.detectedIntent')) + '</span>' +
+        '<strong class="intent-name">' + escapeHtml(intentLabel(t.intent)) + '</strong>' +
         '<div class="conf-bar"><span style="width:' + t.confidence + '%"></span></div>' +
-        '<span class="muted">' + t.confidence + '% confidence (keyword match strength)</span></div>' +
-        '<div class="analysis-card"><span class="label">Sentiment</span>' +
-        '<span class="badge big ' + sentimentClass(t.sentiment) + '">' + escapeHtml(t.sentiment) + '</span>' +
-        '<span class="muted">Lexicon score: ' + t.sentimentScoreValue + '</span></div>' +
-        '<div class="analysis-card"><span class="label">Matched keywords</span>' +
-        '<div class="kw-list">' + (t.matchedKeywords.length
-          ? t.matchedKeywords.map(function (k) { return '<span class="kw">' + escapeHtml(k) + '</span>'; }).join('')
-          : '<span class="muted">No keyword matched — general enquiry fallback</span>') + '</div></div>' +
+        '<span class="muted">' + escapeHtml(tr('detail.confidence', { n: t.confidence })) + '</span></div>' +
+        '<div class="analysis-card"><span class="label">' + escapeHtml(tr('detail.sentiment')) + '</span>' +
+        '<span class="badge big ' + sentimentClass(t.sentiment) + '">' + escapeHtml(sentimentLabel(t.sentiment)) + '</span>' +
+        '<span class="muted">' + escapeHtml(tr('detail.lexicon', { n: t.sentimentScoreValue })) + '</span></div>' +
+        '<div class="analysis-card"><span class="label">' + escapeHtml(tr('detail.matched')) + '</span>' +
+        '<div class="kw-list">' + (shownKeywords.length
+          ? shownKeywords.map(function (k) { return '<span class="kw">' + escapeHtml(k) + '</span>'; }).join('')
+          : '<span class="muted">' + escapeHtml(tr('detail.noKeyword')) + '</span>') + '</div></div>' +
       '</div>' +
       (t.escalate
-        ? '<div class="escalation-box"><div><strong>⚠ Escalate to L2</strong>' + reasons + '</div>' +
-          '<button type="button" class="btn btn-danger" id="escalateBtn">Escalate to L2</button></div>'
-        : '<div class="escalation-box calm"><span>No escalation flag for this ticket.</span>' +
-          '<button type="button" class="btn btn-ghost" id="escalateBtn">Escalate manually</button></div>') +
-      (t.agentReply ? '<div class="sent-box"><span class="label">Last reply sent (demo)</span><p>' + escapeHtml(t.agentReply) + '</p></div>' : '');
+        ? '<div class="escalation-box"><div><strong>' + escapeHtml(tr('esc.title')) + '</strong>' + reasons + '</div>' +
+          '<button type="button" class="btn btn-danger" id="escalateBtn">' + escapeHtml(tr('ticket.escalateL2')) + '</button></div>'
+        : '<div class="escalation-box calm"><span>' + escapeHtml(tr('esc.none')) + '</span>' +
+          '<button type="button" class="btn btn-ghost" id="escalateBtn">' + escapeHtml(tr('esc.manual')) + '</button></div>') +
+      (t.agentReply ? '<div class="sent-box"><span class="label">' + escapeHtml(tr('detail.lastReply')) + '</span><p>' + escapeHtml(t.agentReply) + '</p></div>' : '');
 
     var escBtn = document.getElementById('escalateBtn');
     if (escBtn) {
@@ -548,50 +680,54 @@ if (typeof document !== 'undefined') {
         t.status = 'Escalated';
         saveState();
         renderAll();
-        toast(t.id + ' escalated to L2 (demo).');
+        toast(tr('toast.escalated', { id: t.id }));
       });
     }
 
     /* Draft panel */
     var variants = generateReplyVariants(t.intent, t.sentiment, t.customer, t.id);
     document.getElementById('variantRow').innerHTML = variants.map(function (v, i) {
-      return '<button type="button" class="btn btn-small' + (i === state.variant ? ' btn-primary' : ' btn-ghost') + '" data-variant="' + i + '">Variant ' + String.fromCharCode(65 + i) + '</button>';
+      return '<button type="button" class="btn btn-small' + (i === state.variant ? ' btn-primary' : ' btn-ghost') + '" data-variant="' + i + '">' + escapeHtml(tr('variant', { letter: String.fromCharCode(65 + i) })) + '</button>';
     }).join('');
     document.querySelectorAll('[data-variant]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         state.variant = Number(btn.getAttribute('data-variant'));
         state.draft = variants[state.variant];
+        lastGeneratedDraft = state.draft;
         saveState();
         renderTicketDetail();
       });
     });
     var draftEl = document.getElementById('draftText');
-    if (document.activeElement !== draftEl) draftEl.value = state.draft || variants[0];
+    /* Always refresh when the selected ticket changed; otherwise never
+       clobber text the agent is actively editing. */
+    if (document.activeElement !== draftEl || lastDraftTicketId !== t.id) draftEl.value = state.draft || variants[0];
+    lastDraftTicketId = t.id;
     document.getElementById('draftMeta').textContent =
-      'Template: ' + t.intent + ' · ' + t.sentiment + ' tone · generated in ~' + (t.suggestionTimeMs / 1000).toFixed(1) + 's (simulated)';
+      tr('draftMeta', { intent: intentLabel(t.intent), sentiment: sentimentLabel(t.sentiment), s: (t.suggestionTimeMs / 1000).toFixed(1) });
 
     /* CSAT panel: prompt after resolving, or show recorded rating */
     if (t.status === 'Resolved' && !t.csat) {
-      csatBox.style.display = '';
-      csatBox.innerHTML = '<h3>How was the support? (demo CSAT)</h3>' +
-        '<p class="muted">Simulate the customer rating for ' + escapeHtml(t.id) + ':</p>' +
+      csatBox.hidden = false;
+      csatBox.innerHTML = '<h3>' + escapeHtml(tr('csat.promptTitle')) + '</h3>' +
+        '<p class="muted">' + escapeHtml(tr('csat.prompt', { id: t.id })) + '</p>' +
         '<div class="stars">' + [1, 2, 3, 4, 5].map(function (n) {
-          return '<button type="button" class="star" data-star="' + n + '" aria-label="' + n + ' stars">★</button>';
+          return '<button type="button" class="star" data-star="' + n + '" aria-label="' + escapeHtml(tr('csat.star', { n: n })) + '">★</button>';
         }).join('') + '</div>';
       csatBox.querySelectorAll('[data-star]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           t.csat = Number(btn.getAttribute('data-star'));
           saveState();
           renderAll();
-          toast('CSAT ' + t.csat + '/5 recorded for ' + t.id + ' (demo).');
+          toast(tr('toast.csat', { n: t.csat, id: t.id }));
         });
       });
     } else if (t.csat) {
-      csatBox.style.display = '';
-      csatBox.innerHTML = '<h3>CSAT recorded</h3><p class="csat-recorded">' +
-        '★'.repeat(t.csat) + '<span class="muted"> ' + t.csat + '/5 for ' + escapeHtml(t.id) + '</span></p>';
+      csatBox.hidden = false;
+      csatBox.innerHTML = '<h3>' + escapeHtml(tr('csat.recordedTitle')) + '</h3><p class="csat-recorded">' +
+        '★'.repeat(t.csat) + '<span class="muted"> ' + escapeHtml(tr('csat.recorded', { n: t.csat, id: t.id })) + '</span></p>';
     } else {
-      csatBox.style.display = 'none';
+      csatBox.hidden = true;
       csatBox.innerHTML = '';
     }
   }
@@ -607,7 +743,7 @@ if (typeof document !== 'undefined') {
       : 0;
 
     document.getElementById('statCsat').textContent = rated ? pct + '%' : '—';
-    document.getElementById('statCsatSub').textContent = rated ? 'Avg ' + avg.toFixed(1) + '/5 · ' + rated + ' rated' : 'No ratings yet';
+    document.getElementById('statCsatSub').textContent = rated ? tr('dash.csatSub', { avg: avg.toFixed(1), n: rated }) : tr('dash.csatNone');
     document.getElementById('statResolved').textContent = resolved + ' / ' + state.tickets.length;
     document.getElementById('statTime').textContent = avgTime.toFixed(1) + 's';
     document.getElementById('statEscalated').textContent = escalated;
@@ -620,7 +756,7 @@ if (typeof document !== 'undefined') {
 
     document.getElementById('intentBars').innerHTML = INTENTS.map(function (i) {
       var pctW = Math.round((counts[i] / max) * 100);
-      return '<div class="bar-row"><span class="bar-label">' + escapeHtml(i) + '</span>' +
+      return '<div class="bar-row"><span class="bar-label">' + escapeHtml(intentLabel(i)) + '</span>' +
         '<span class="bar-track"><span class="bar-fill" style="width:' + pctW + '%"></span></span>' +
         '<span class="bar-count">' + counts[i] + '</span></div>';
     }).join('');
@@ -632,10 +768,10 @@ if (typeof document !== 'undefined') {
     var msg = msgEl.value.trim();
     if (!msg) {
       simResult = null;
-      out.innerHTML = '<p class="muted">Type or paste any customer message above — intent, sentiment and a draft reply appear instantly.</p>';
+      out.innerHTML = '<p class="muted">' + escapeHtml(tr('sim.empty')) + '</p>';
       return;
     }
-    var name = document.getElementById('simName').value.trim() || 'Customer';
+    var name = document.getElementById('simName').value.trim() || tr('sim.defaultName');
     var intentResult = detectIntent(msg);
     var sentiment = sentimentScore(msg);
     var escalate = needsEscalation(msg, sentiment.label, intentResult.intent);
@@ -643,13 +779,13 @@ if (typeof document !== 'undefined') {
     simResult = { message: msg, name: name, intentResult: intentResult, sentiment: sentiment, escalate: escalate, draft: draft };
 
     out.innerHTML =
-      '<div class="sim-tags"><span class="intent-tag">' + escapeHtml(intentResult.intent) + ' · ' + intentResult.confidence + '%</span>' +
-      '<span class="badge ' + sentimentClass(sentiment.label) + '">' + escapeHtml(sentiment.label) + '</span>' +
-      (escalate ? '<span class="badge badge-escalate">Escalate to L2</span>' : '') + '</div>' +
+      '<div class="sim-tags"><span class="intent-tag">' + escapeHtml(intentLabel(intentResult.intent)) + ' · ' + intentResult.confidence + '%</span>' +
+      '<span class="badge ' + sentimentClass(sentiment.label) + '">' + escapeHtml(sentimentLabel(sentiment.label)) + '</span>' +
+      (escalate ? '<span class="badge badge-escalate">' + escapeHtml(tr('ticket.escalateL2')) + '</span>' : '') + '</div>' +
       '<div class="kw-list">' + (intentResult.matchedKeywords.length
         ? intentResult.matchedKeywords.map(function (k) { return '<span class="kw">' + escapeHtml(k) + '</span>'; }).join('')
-        : '<span class="muted">No keyword matched — general enquiry fallback</span>') + '</div>' +
-      '<label class="label" for="simDraft">Draft reply</label>' +
+        : '<span class="muted">' + escapeHtml(tr('detail.noKeyword')) + '</span>') + '</div>' +
+      '<label class="label" for="simDraft">' + escapeHtml(tr('sim.draftLabel')) + '</label>' +
       '<textarea id="simDraft" rows="5">' + escapeHtml(draft) + '</textarea>';
   }
 
@@ -678,7 +814,7 @@ if (typeof document !== 'undefined') {
 
     document.getElementById('copyBtn').addEventListener('click', function () {
       var text = draftEl.value;
-      function done() { toast('Draft copied to clipboard.'); }
+      function done() { toast(tr('toast.copied')); }
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(done).catch(function () {
           draftEl.select(); document.execCommand('copy'); done();
@@ -695,7 +831,7 @@ if (typeof document !== 'undefined') {
       if (t.status === 'Open') t.status = 'In Progress';
       saveState();
       renderAll();
-      toast('Reply sent for ' + t.id + ' (demo) — status: ' + t.status + '.');
+      toast(tr('toast.sent', { id: t.id, status: statusLabel(t.status) }));
     });
 
     document.getElementById('resolveBtn').addEventListener('click', function () {
@@ -705,7 +841,7 @@ if (typeof document !== 'undefined') {
       t.status = 'Resolved';
       saveState();
       renderAll();
-      toast(t.id + ' marked Resolved. Please record the demo CSAT rating.');
+      toast(tr('toast.resolved', { id: t.id }));
       var csatBox = document.getElementById('csatPanel');
       if (csatBox) csatBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
@@ -719,7 +855,7 @@ if (typeof document !== 'undefined') {
       document.getElementById('simMessage').value = '';
       renderAll();
       renderSimulator();
-      toast('Demo reset to the original 8 tickets.');
+      toast(tr('toast.reset'));
     });
 
     ['simMessage', 'simName', 'simChannel'].forEach(function (id) {
@@ -729,7 +865,7 @@ if (typeof document !== 'undefined') {
     });
 
     document.getElementById('simAddBtn').addEventListener('click', function () {
-      if (!simResult) { toast('Type a message first so the engine can classify it.'); return; }
+      if (!simResult) { toast(tr('toast.simNeed')); return; }
       var simDraft = document.getElementById('simDraft');
       var ticket = enrichTicket({
         id: 'TKT-' + state.counter,
@@ -746,10 +882,27 @@ if (typeof document !== 'undefined') {
       state.filter = 'All';
       state.variant = 0;
       state.draft = simDraft ? simDraft.value : ticket && generateReply(ticket.intent, ticket.sentiment, ticket.customer, ticket.id, 0);
+      lastGeneratedDraft = state.draft;
       saveState();
       renderAll();
       renderSimulator();
-      toast(ticket.id + ' added to the inbox as ' + ticket.intent + '.');
+      toast(tr('toast.added', { id: ticket.id, intent: intentLabel(ticket.intent) }));
+    });
+
+    document.addEventListener('atlas:langchange', function () {
+      var simDraftEl = document.getElementById('simDraft');
+      var simEdited = simDraftEl && simResult && simDraftEl.value !== simResult.draft ? simDraftEl.value : null;
+      var sel = selectedTicket();
+      if (sel && state.draft === lastGeneratedDraft) {
+        state.draft = generateReply(sel.intent, sel.sentiment, sel.customer, sel.id, state.variant);
+        lastGeneratedDraft = state.draft;
+      }
+      renderAll();
+      renderSimulator();
+      if (simEdited !== null) {
+        var fresh = document.getElementById('simDraft');
+        if (fresh) fresh.value = simEdited;
+      }
     });
 
     renderAll();

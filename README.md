@@ -86,3 +86,9 @@ node -e "const m=require('./app.js'); console.log(m.detectIntent('I was double c
 ---
 
 Built by **Suryansh Thakur** — front-end demo, runs entirely in your browser. Part of The Builder's Atlas. Rule-based suggestions, no live AI model.
+
+## Languages / 言語
+
+This demo is available in English and Japanese. Use the EN / 日本語 switcher in the top strip, or open it with `?lang=ja` (Japanese) / `?lang=en` (English); the choice is remembered in your browser. Intent, sentiment and status labels, reply templates (all 3 variants), escalation reasons, the simulator and the CSAT dashboard follow the selected language, and the rule engine also detects Japanese keywords (billing, technical, account, complaint, sales and feedback terms) alongside English. Seeded tickets are shown in Japanese in Japanese mode; messages you type yourself are never translated. Honest note: suggestions are rule-based on-device, not a live AI model, and billing drafts never promise a refund — they say "I'll check and update you" / 「確認してご連絡します」.
+
+このデモは英語と日本語で利用できます。上部の EN／日本語 スイッチャーを使うか、`?lang=ja`（日本語）／`?lang=en`（英語）で開いてください。選択はブラウザに記憶されます。意図、感情、ステータスのラベル、返信テンプレート（3バリエーションすべて）、エスカレーション理由、シミュレーター、CSATダッシュボードは選択した言語に従い、ルールエンジンは英語に加えて日本語キーワード（請求、技術、アカウント、苦情、営業、フィードバック）も検出します。登録済みチケットは日本語モードで日本語表示されます。ご自身で入力したメッセージは翻訳されません。正直な注記：提案は端末上のルールによるものでライブAIモデルではなく、請求の下書きは返金を約束せず「確認してご連絡します」と伝えます。

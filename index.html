@@ -1,28 +1,42 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'">
-  <title>The Night-Shift Console — AI Support Copilot (Front-end Demo) | Suryansh Thakur</title>
-  <meta name="description" content="Workshop No. 8 in The Builder's Atlas: a front-end demo of AI-assisted support workflows — rule-based intent detection, sentiment tagging, draft replies, escalation flags and CSAT tracking. Suggestions are rule-based on-device, not a live AI model." />
-  <script src="theme-init.js?v=2"></script>
+  <title data-i18n-meta="meta.title">The Night-Shift Console — AI Support Copilot (Front-end Demo) | Suryansh Thakur</title>
+  <meta name="description" data-i18n-meta="meta.description" content="Workshop No. 8 in The Builder's Atlas: a front-end demo of AI-assisted support workflows — rule-based intent detection, sentiment tagging, draft replies, escalation flags and CSAT tracking. Suggestions are rule-based on-device, not a live AI model." />
+  <link rel="canonical" href="https://beingcrazyasalways.github.io/ai-support-copilot/" />
+  <link rel="alternate" hreflang="en" href="https://beingcrazyasalways.github.io/ai-support-copilot/?lang=en" />
+  <link rel="alternate" hreflang="ja" href="https://beingcrazyasalways.github.io/ai-support-copilot/?lang=ja" />
+  <link rel="alternate" hreflang="x-default" href="https://beingcrazyasalways.github.io/ai-support-copilot/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" data-i18n-meta="meta.ogLocale" content="en_US" />
+  <meta property="og:title" data-i18n-meta="meta.ogTitle" content="The Night-Shift Console — AI Support Copilot" />
+  <meta property="og:description" data-i18n-meta="meta.ogDescription" content="Front-end demo: rule-based intent detection, sentiment, draft replies, escalation and CSAT. Not a live AI model." />
+  <meta property="og:url" content="https://beingcrazyasalways.github.io/ai-support-copilot/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" data-i18n-meta="meta.twTitle" content="The Night-Shift Console — AI Support Copilot" />
+  <meta name="twitter:description" data-i18n-meta="meta.twDescription" content="Front-end demo: rule-based intent detection, sentiment, draft replies, escalation and CSAT. Not a live AI model." />
+  <script type="application/ld+json" id="ld-app">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"AI Support Copilot","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"en","author":{"@type":"Person","name":"Suryansh Thakur"},"description":"Front-end demo of AI-assisted support workflows: rule-based intent detection, sentiment, draft replies, escalation and CSAT. Not a live AI model.","url":"https://beingcrazyasalways.github.io/ai-support-copilot/"}</script>
+  <script src="theme-init.js?v=3"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=2" />
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
 
   <div class="parent-strip">
     <div class="parent-strip-inner">
       <span class="monogram" aria-hidden="true">
-        <svg viewBox="0 0 44 44" role="img" aria-label="ST compass monogram"><circle cx="22" cy="22" r="19" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="22" cy="22" r="14.5" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4"/><path d="M22 5 L25 22 L22 39 L19 22 Z" fill="currentColor" opacity=".28"/><text x="22" y="27" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600">ST</text></svg>
+        <svg viewBox="0 0 44 44" role="img" aria-label="ST compass monogram" data-i18n-attr="aria-label:strip.monogram"><circle cx="22" cy="22" r="19" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="22" cy="22" r="14.5" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4"/><path d="M22 5 L25 22 L22 39 L19 22 Z" fill="currentColor" opacity=".28"/><text x="22" y="27" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600">ST</text></svg>
       </span>
-      <p class="parent-strip-text">Workshop No. 8 — a Suryansh Thakur build · Part of The Builder's Atlas</p>
+      <p class="parent-strip-text" data-i18n="strip.text">Workshop No. 8 — a Suryansh Thakur build · Part of The Builder's Atlas</p>
       <div class="parent-strip-actions">
-        <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false">◐ Theme</button>
-        <a class="parent-strip-link" href="https://beingcrazyasalways.github.io/Suryansh-Portfolio/#projects" rel="noopener noreferrer">← Back to the Atlas</a>
+        <div class="lang-switch" role="group" data-i18n-attr="aria-label:common.language" aria-label="Language"><button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button><button type="button" class="lang-btn" data-lang="ja" aria-pressed="false">日本語</button></div>
+        <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false">◐ <span data-i18n="common.theme">Theme</span></button>
+        <a class="parent-strip-link" href="https://beingcrazyasalways.github.io/Suryansh-Portfolio/#projects" rel="noopener noreferrer" data-i18n="strip.back">← Back to the Atlas</a>
       </div>
     </div>
   </div>
@@ -32,19 +46,19 @@
       <div class="brand">
         <span class="brand-mark" aria-hidden="true">◉</span>
         <div>
-          <p class="workshop-tag">Workshop No. 8 · The Night-Shift Console</p>
-          <h1 class="stamp-in">AI Support Copilot</h1>
-          <p class="tagline">Intent detection · sentiment · draft replies · escalation · CSAT</p>
+          <p class="workshop-tag" data-i18n="hero.workshop">Workshop No. 8 · The Night-Shift Console</p>
+          <h1 class="stamp-in" data-i18n="hero.title">AI Support Copilot</h1>
+          <p class="tagline" data-i18n="hero.tagline">Intent detection · sentiment · draft replies · escalation · CSAT</p>
         </div>
       </div>
       <div class="header-actions">
-        <span class="on-shift"><span class="shift-dot" aria-hidden="true"></span>On shift — demo console</span>
-        <a class="btn btn-ghost" href="https://beingcrazyasalways.github.io/Suryansh-Portfolio/#projects" rel="noopener noreferrer">← Back to the Atlas</a>
-        <button type="button" class="btn btn-ghost" id="resetBtn">Reset demo</button>
+        <span class="on-shift"><span class="shift-dot" aria-hidden="true"></span><span data-i18n="hero.onShift">On shift — demo console</span></span>
+        <a class="btn btn-ghost" href="https://beingcrazyasalways.github.io/Suryansh-Portfolio/#projects" rel="noopener noreferrer" data-i18n="hero.back">← Back to the Atlas</a>
+        <button type="button" class="btn btn-ghost" id="resetBtn" data-i18n="btn.reset">Reset demo</button>
       </div>
     </div>
     <div class="demo-note" role="note">
-      <strong>Front-end demo — please read:</strong> suggestions are generated by transparent on-device rules (keyword intent matching), <strong>not a live AI model</strong>. There is no AI API and no backend; no data leaves your browser and state is saved in localStorage. Draft replies for billing/refund cases never promise a refund or outcome — they say “I’ll check and update you”.
+      <span data-i18n-html="hero.note"><strong>Front-end demo — please read:</strong> suggestions are generated by transparent on-device rules (keyword intent matching), <strong>not a live AI model</strong>. There is no AI API and no backend; no data leaves your browser and state is saved in localStorage. Draft replies for billing/refund cases never promise a refund or outcome — they say “I’ll check and update you”.</span>
     </div>
   </header>
 
@@ -52,91 +66,91 @@
 
   <main class="layout">
     <!-- Pane 1: Inbox -->
-    <aside class="pane pane-inbox" aria-label="Ticket inbox">
+    <aside class="pane pane-inbox" aria-label="Ticket inbox" data-i18n-attr="aria-label:aria.inbox">
       <div class="pane-head">
-        <h2>Ticket Inbox</h2>
-        <p class="muted small">Seeded with 8 realistic support tickets. Click one to analyse it.</p>
+        <h2 data-i18n="inbox.title">Ticket Inbox</h2>
+        <p class="muted small" data-i18n="inbox.sub">Seeded with 8 realistic support tickets. Click one to analyse it.</p>
       </div>
-      <div class="filters" role="tablist" aria-label="Filter by status">
-        <button type="button" class="filter-btn" data-filter="All">All <span class="count">0</span></button>
-        <button type="button" class="filter-btn" data-filter="Open">Open <span class="count">0</span></button>
-        <button type="button" class="filter-btn" data-filter="In Progress">In Progress <span class="count">0</span></button>
-        <button type="button" class="filter-btn" data-filter="Resolved">Resolved <span class="count">0</span></button>
-        <button type="button" class="filter-btn" data-filter="Escalated">Escalated <span class="count">0</span></button>
+      <div class="filters" role="tablist" aria-label="Filter by status" data-i18n-attr="aria-label:aria.filters">
+        <button type="button" class="filter-btn" data-filter="All"><span data-i18n="filter.all">All</span> <span class="count">0</span></button>
+        <button type="button" class="filter-btn" data-filter="Open"><span data-i18n="filter.open">Open</span> <span class="count">0</span></button>
+        <button type="button" class="filter-btn" data-filter="In Progress"><span data-i18n="filter.inprogress">In Progress</span> <span class="count">0</span></button>
+        <button type="button" class="filter-btn" data-filter="Resolved"><span data-i18n="filter.resolved">Resolved</span> <span class="count">0</span></button>
+        <button type="button" class="filter-btn" data-filter="Escalated"><span data-i18n="filter.escalated">Escalated</span> <span class="count">0</span></button>
       </div>
       <div id="ticketList" class="ticket-list"></div>
     </aside>
 
     <!-- Pane 2: Ticket + draft -->
-    <section class="pane pane-main" aria-label="Selected ticket and suggested reply">
+    <section class="pane pane-main" aria-label="Selected ticket and suggested reply" data-i18n-attr="aria-label:aria.main">
       <article class="card" id="ticketDetail"></article>
 
       <article class="card" id="draftPanel">
         <div class="card-head">
-          <h3>Suggested Reply</h3>
+          <h3 data-i18n="draft.title">Suggested Reply</h3>
           <span class="muted small" id="draftMeta"></span>
         </div>
-        <p class="muted small">Generated from intent + sentiment templates. Edit freely — billing/refund drafts never promise an outcome, they say “I’ll check and update you”.</p>
+        <p class="muted small" data-i18n="draft.note">Generated from intent + sentiment templates. Edit freely — billing/refund drafts never promise an outcome, they say “I’ll check and update you”.</p>
         <div class="variant-row" id="variantRow"></div>
-        <label class="label" for="draftText">Draft reply (editable)</label>
+        <label class="label" for="draftText" data-i18n="draft.label">Draft reply (editable)</label>
         <textarea id="draftText" rows="7"></textarea>
         <div class="action-row">
-          <button type="button" class="btn btn-ghost" id="copyBtn">Copy draft</button>
-          <button type="button" class="btn btn-primary" id="sendBtn">Send reply</button>
-          <button type="button" class="btn btn-resolve" id="resolveBtn">Send &amp; Resolve</button>
+          <button type="button" class="btn btn-ghost" id="copyBtn" data-i18n="btn.copy">Copy draft</button>
+          <button type="button" class="btn btn-primary" id="sendBtn" data-i18n="btn.send">Send reply</button>
+          <button type="button" class="btn btn-resolve" id="resolveBtn" data-i18n="btn.resolve">Send &amp; Resolve</button>
         </div>
-        <p class="muted small">“Send reply” moves an Open ticket to In Progress. “Send &amp; Resolve” closes it and prompts for a demo CSAT rating.</p>
+        <p class="muted small" data-i18n="draft.hint">“Send reply” moves an Open ticket to In Progress. “Send &amp; Resolve” closes it and prompts for a demo CSAT rating.</p>
       </article>
 
-      <article class="card csat-card" id="csatPanel" style="display:none"></article>
+      <article class="card csat-card" id="csatPanel" hidden></article>
     </section>
 
     <!-- Pane 3: Insights + simulator -->
-    <aside class="pane pane-insights" aria-label="Insights and new ticket simulator">
+    <aside class="pane pane-insights" aria-label="Insights and new ticket simulator" data-i18n-attr="aria-label:aria.insights">
       <article class="card">
-        <h3>Support Dashboard</h3>
+        <h3 data-i18n="dash.title">Support Dashboard</h3>
         <div class="stats-grid">
           <div class="stat">
             <span class="stat-value" id="statCsat">—</span>
-            <span class="stat-label">Average CSAT</span>
-            <span class="muted small" id="statCsatSub">No ratings yet</span>
+            <span class="stat-label" data-i18n="dash.csatLabel">Average CSAT</span>
+            <span class="muted small" id="statCsatSub" data-i18n="dash.csatNone">No ratings yet</span>
           </div>
           <div class="stat">
             <span class="stat-value" id="statResolved">0 / 0</span>
-            <span class="stat-label">Resolved tickets</span>
-            <span class="muted small">of all tickets</span>
+            <span class="stat-label" data-i18n="dash.resolvedLabel">Resolved tickets</span>
+            <span class="muted small" data-i18n="dash.resolvedSub">of all tickets</span>
           </div>
           <div class="stat">
             <span class="stat-value" id="statTime">0s</span>
-            <span class="stat-label">Avg. suggestion time</span>
-            <span class="muted small">simulated first-response draft</span>
+            <span class="stat-label" data-i18n="dash.timeLabel">Avg. suggestion time</span>
+            <span class="muted small" data-i18n="dash.timeSub">simulated first-response draft</span>
           </div>
           <div class="stat">
             <span class="stat-value" id="statEscalated">0</span>
-            <span class="stat-label">Escalation flags</span>
-            <span class="muted small">Negative complaints + urgent words</span>
+            <span class="stat-label" data-i18n="dash.escLabel">Escalation flags</span>
+            <span class="muted small" data-i18n="dash.escSub">Negative complaints + urgent words</span>
           </div>
         </div>
-        <h4 class="subhead">Intent breakdown</h4>
+        <h4 class="subhead" data-i18n="dash.intentTitle">Intent breakdown</h4>
         <div id="intentBars"></div>
-        <p class="muted small">How it works: each message is scored against transparent keyword lists for Billing, Technical, Account, Complaint, Sales/Enquiry and Feedback. Confidence reflects match strength. Sentiment uses a simple positive/negative lexicon.</p>
+        <p class="muted small" data-i18n="dash.how">How it works: each message is scored against transparent keyword lists for Billing, Technical, Account, Complaint, Sales/Enquiry and Feedback. Confidence reflects match strength. Sentiment uses a simple positive/negative lexicon.</p>
       </article>
 
       <article class="card simulator">
-        <h3>New Ticket Simulator</h3>
-        <p class="muted small">Paste any customer message and watch the rule engine classify it live — then add it to the inbox.</p>
-        <label class="label" for="simName">Customer name</label>
-        <input id="simName" type="text" placeholder="e.g. Rohan Gupta" autocomplete="off" />
-        <label class="label" for="simChannel">Channel</label>
+        <h3 data-i18n="sim.title">New Ticket Simulator</h3>
+        <p class="muted small" data-i18n="sim.sub">Paste any customer message and watch the rule engine classify it live — then add it to the inbox.</p>
+        <label class="label" for="simName" data-i18n="sim.nameLabel">Customer name</label>
+        <input id="simName" type="text" placeholder="e.g. Rohan Gupta" autocomplete="off" data-i18n-attr="placeholder:sim.namePh" />
+        <label class="label" for="simChannel" data-i18n="sim.channelLabel">Channel</label>
         <select id="simChannel">
-          <option>Chat</option>
-          <option>Email</option>
-          <option>WhatsApp</option>
+          <option value="Chat" data-i18n="channel.chat">Chat</option>
+          <option value="Email" data-i18n="channel.email">Email</option>
+          <option value="WhatsApp" data-i18n="channel.whatsapp">WhatsApp</option>
         </select>
-        <label class="label" for="simMessage">Customer message</label>
-        <textarea id="simMessage" rows="4" placeholder="Try: “I was charged twice and I want to cancel, this is urgent!”"></textarea>
+        <label class="label" for="simMessage" data-i18n="sim.msgLabel">Customer message</label>
+        <textarea id="simMessage" rows="4" placeholder="Try: “I was charged twice and I want to cancel, this is urgent!”" data-i18n-attr="placeholder:sim.msgPh"></textarea>
         <div id="simOutput" class="sim-output"></div>
-        <button type="button" class="btn btn-primary btn-block" id="simAddBtn">Add to inbox</button>
+        <button type="button" class="btn btn-primary btn-block" id="simAddBtn" data-i18n="btn.simAdd">Add to inbox</button>
       </article>
     </aside>
   </main>
@@ -145,24 +159,25 @@
 
   <footer class="site-footer parent-footer">
     <div class="parent-footer-inner">
-      <p class="parent-footer-main">Built by Suryansh Thakur — front-end demo, runs entirely in your browser. Part of The Builder's Atlas.</p>
-      <p class="muted small">Front-end demo of AI-assisted support workflows — rule-based suggestions, no live AI model. Inspired by real CRM-based support work as a Tech Support Executive at Kochar Tech. Demo data only — no real customer information.</p>
-      <nav class="parent-footer-links" aria-label="Atlas links">
-        <a href="https://beingcrazyasalways.github.io/Suryansh-Portfolio/#projects" rel="noopener noreferrer">← Back to the Atlas</a>
-        <a href="https://github.com/beingcrazyasalways/ai-support-copilot" rel="noopener noreferrer">GitHub repository</a>
+      <p class="parent-footer-main" data-i18n="footer.main">Built by Suryansh Thakur — front-end demo, runs entirely in your browser. Part of The Builder's Atlas.</p>
+      <p class="muted small" data-i18n="footer.sub">Front-end demo of AI-assisted support workflows — rule-based suggestions, no live AI model. Inspired by real CRM-based support work as a Tech Support Executive at Kochar Tech. Demo data only — no real customer information.</p>
+      <nav class="parent-footer-links" aria-label="Atlas links" data-i18n-attr="aria-label:footer.linksAria">
+        <a href="https://beingcrazyasalways.github.io/Suryansh-Portfolio/#projects" rel="noopener noreferrer" data-i18n="footer.back">← Back to the Atlas</a>
+        <a href="https://github.com/beingcrazyasalways/ai-support-copilot" rel="noopener noreferrer" data-i18n="footer.github">GitHub repository</a>
       </nav>
-      <div class="palette-dots" aria-label="Demo palette: Midnight Atlas and Daylight Atlas themes with Denim Blue accent">
-        <span class="dot-bg" title="Background"></span>
-        <span class="dot-panel" title="Panel"></span>
-        <span class="dot-raised" title="Raised"></span>
-        <span class="dot-line" title="Hairline"></span>
-        <span class="dot-text" title="Text"></span>
-        <span class="dot-accent" title="Denim Blue accent"></span>
+      <div class="palette-dots" aria-label="Demo palette: Midnight Atlas and Daylight Atlas themes with Denim Blue accent" data-i18n-attr="aria-label:footer.paletteAria">
+        <span class="dot-bg" title="Background" data-i18n-attr="title:pal.bg"></span>
+        <span class="dot-panel" title="Panel" data-i18n-attr="title:pal.panel"></span>
+        <span class="dot-raised" title="Raised" data-i18n-attr="title:pal.raised"></span>
+        <span class="dot-line" title="Hairline" data-i18n-attr="title:pal.line"></span>
+        <span class="dot-text" title="Text" data-i18n-attr="title:pal.text"></span>
+        <span class="dot-accent" title="Denim Blue accent" data-i18n-attr="title:pal.accent"></span>
       </div>
     </div>
   </footer>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=2"></script>
+  <script src="i18n.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
