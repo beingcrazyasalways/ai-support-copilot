@@ -1,5 +1,12 @@
 # Workshop No. 8 — The Night-Shift Console · AI Support Copilot
 
+[![Live demo](https://img.shields.io/badge/Live%20demo-Open%20now-E9A13B?style=flat-square)](https://beingcrazyasalways.github.io/ai-support-copilot/) [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE) ![Last commit](https://img.shields.io/github/last-commit/beingcrazyasalways/ai-support-copilot?style=flat-square)
+
+**▶ Try it live:** https://beingcrazyasalways.github.io/ai-support-copilot/ — no install, runs in your browser.
+
+![AI Support Copilot screenshot](docs/screenshot.webp)
+
+
 A front-end demo of AI-assisted customer support workflows — ticket inbox, intent detection, sentiment tagging, suggested replies, escalation flags and CSAT tracking — built with vanilla HTML, CSS and JavaScript.
 
 **Part of The Builder's Atlas** — Workshop No. 8 in Suryansh Thakur's portfolio atlas.
@@ -92,3 +99,14 @@ Built by **Suryansh Thakur** — front-end demo, runs entirely in your browser. 
 This demo is available in English and Japanese. Use the EN / 日本語 switcher in the top strip, or open it with `?lang=ja` (Japanese) / `?lang=en` (English); the choice is remembered in your browser. Intent, sentiment and status labels, reply templates (all 3 variants), escalation reasons, the simulator and the CSAT dashboard follow the selected language, and the rule engine also detects Japanese keywords (billing, technical, account, complaint, sales and feedback terms) alongside English. Seeded tickets are shown in Japanese in Japanese mode; messages you type yourself are never translated. Honest note: suggestions are rule-based on-device, not a live AI model, and billing drafts never promise a refund — they say "I'll check and update you" / 「確認してご連絡します」.
 
 このデモは英語と日本語で利用できます。上部の EN／日本語 スイッチャーを使うか、`?lang=ja`（日本語）／`?lang=en`（英語）で開いてください。選択はブラウザに記憶されます。意図、感情、ステータスのラベル、返信テンプレート（3バリエーションすべて）、エスカレーション理由、シミュレーター、CSATダッシュボードは選択した言語に従い、ルールエンジンは英語に加えて日本語キーワード（請求、技術、アカウント、苦情、営業、フィードバック）も検出します。登録済みチケットは日本語モードで日本語表示されます。ご自身で入力したメッセージは翻訳されません。正直な注記：提案は端末上のルールによるものでライブAIモデルではなく、請求の下書きは返金を約束せず「確認してご連絡します」と伝えます。
+
+## Engineering notes
+
+- Intent detection uses keyword weighting with a dedicated Japanese weighting path (`keywordWeightJa`), because JA tokenisation differs from EN.
+- Sentiment is scored separately from intent, and the two combine to pick reply tone (`generateReplyVariants`).
+- Escalation detection (`needsEscalation`) flags messages a human should take over instead of always auto-replying.
+- Replies are generated from intent + sentiment keys, keeping every output explainable from the input.
+
+## Licence
+
+MIT — see [LICENSE](LICENSE). Built by [Suryansh Thakur](https://github.com/beingcrazyasalways) as part of [The Builder's Atlas](https://beingcrazyasalways.github.io/Suryansh-Portfolio/).
